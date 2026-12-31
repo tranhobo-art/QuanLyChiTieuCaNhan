@@ -2,62 +2,83 @@
 
 #include <cstring>
 
-// ============================================================
-// THANH VIEN 1 - MUC 1: TONG QUAN
-// Chi viet code C++ thuan (struct, mang tinh, char[]).
-// Khong include Qt hoac STL container dong trong tep nay.
-// ============================================================
-
 double tinhTongThu(const DanhSachGiaoDich& ds, int thang, int nam) {
-    // TODO (TV1):
-    // 1. Duyet tu i = 0 den ds.soLuong - 1.
-    // 2. Neu ds.danhSach[i].loaiGiaoDich == LOAITHU:
-    //    - Neu (thang == 0 || ds.danhSach[i].ngayThucHien.thang == thang)
-    //      va (nam == 0 || ds.danhSach[i].ngayThucHien.nam == nam)
-    //      thi cong don ds.danhSach[i].soTien vao tong.
-    // 3. Tra ve tong.
-    (void)ds;
-    (void)thang;
-    (void)nam;
-    return 0.0;
+    double tongThu = 0.0;
+    for (int i = 0; i < ds.soLuong; i++){
+        if (ds.danhSach[i].loaiGiaoDich == LOAITHU) {
+            if ((thang == 0 || ds.danhSach[i].ngayThucHien.thang == thang) && (nam == 0 || ds.danhSach[i].ngayThucHien.nam == nam)){
+                tongThu+=ds.danhSach[i].soTien;
+            }
+        }
+    }
+    return tongThu;
 }
 
 double tinhTongChi(const DanhSachGiaoDich& ds, int thang, int nam) {
-    // TODO (TV1):
-    // Tuong tu tinhTongThu, nhung loc ds.danhSach[i].loaiGiaoDich == LOAICHI.
-    (void)ds;
-    (void)thang;
-    (void)nam;
-    return 0.0;
+    double tongChi = 0.0;
+    for (int i = 0; i < ds.soLuong; i++){
+        if (ds.danhSach[i].loaiGiaoDich == LOAICHI) {
+            if ((thang == 0 || ds.danhSach[i].ngayThucHien.thang == thang) && (nam == 0 || ds.danhSach[i].ngayThucHien.nam == nam)){
+                tongChi+=ds.danhSach[i].soTien;
+            }
+        }
+    }
+    return tongChi;
 }
 
 int timGiaoDichChiLonNhat(const DanhSachGiaoDich& ds, int thang, int nam, GiaoDich& ketQua) {
-    // TODO (TV1):
-    // 1. Khoi tao bien coTimThay = 0.
-    // 2. Duyet ds.danhSach[0..ds.soLuong-1], chi xet LOAICHI va khop thang/nam (0 = tat ca).
-    // 3. Neu chua tim thay hoac soTien lon hon ketQua.soTien thi cap nhat ketQua va coTimThay = 1.
-    // 4. Tra ve coTimThay.
-    (void)ds;
-    (void)thang;
-    (void)nam;
+    int coTimThay = 0;
     std::memset(&ketQua, 0, sizeof(ketQua));
-    return 0;
+    for (int i = 0; i < ds.soLuong; i++){
+        if (ds.danhSach[i].loaiGiaoDich == LOAICHI) {
+            if ((thang == 0 || ds.danhSach[i].ngayThucHien.thang == thang) && (nam == 0 || ds.danhSach[i].ngayThucHien.nam == nam)){
+                if (!coTimThay || ds.danhSach[i].soTien > ketQua.soTien){
+                    ketQua = ds.danhSach[i];
+                    coTimThay = 1;
+                }
+            }
+        }
+    }
+    return coTimThay;
+}
+
+static int demSoGiaoDich(const DanhSachGiaoDich& ds, int thang, int nam){
+    int soLuong = 0;
+    for (int i = 0; i<ds.soLuong; i++){
+        if ((thang == 0 || ds.danhSach[i].ngayThucHien.thang == thang) && (nam == 0 || ds.danhSach[i].ngayThucHien.nam == nam)){
+            soLuong++;
+        }
+    }
+    return soLuong;
 }
 
 ThongTinTongQuan tinhThongTinTongQuan(const DuLieuUngDung& duLieu, int thangHienTai, int namHienTai) {
-    // TODO (TV1):
-    // 1. Goi tinhTongThu va tinhTongChi theo thangHienTai, namHienTai (hoac toan bo tuy quy uoc nhom).
-    // 2. Tinh soDu = tongThu - tongChi.
-    // 3. Tinh tongChiThangHienTai va so sanh voi duLieu.caiDat.hanMucThang:
-    //    - Neu hanMucThang > 0: phanTramHanMuc = (tongChiThangHienTai / hanMucThang) * 100.0
-    //    - Neu tongChiThangHienTai > hanMucThang: vuotHanMuc = 1, nguoc lai = 0.
-    // 4. Dien tongSoGiaoDich (so giao dich trong thang hoac toan bo).
-    // 5. Goi timGiaoDichChiLonNhat de dien giaoDichChiLonNhat va coGiaoDichChiLonNhat.
-    (void)duLieu;
-    (void)thangHienTai;
-    (void)namHienTai;
-
     ThongTinTongQuan ketQua;
     std::memset(&ketQua, 0, sizeof(ketQua));
+    ketQua.tongChi = tinhTongChi(duLieu.danhSachGiaoDich, thangHienTai, namHienTai);
+    ketQua.tongThu = tinhTongThu(duLieu.danhSachGiaoDich, thangHienTai, namHienTai);
+
+    ketQua.soDu = ketQua.tongThu - ketQua.tongChi;
+    if (thangHienTai!=0&&namHienTai!=0){
+        ketQua.tongChiThangHienTai = ketQua.tongChi;
+    }
+
+    if (duLieu.caiDat.hanMucThang > 0) {
+        ketQua.phanTramHanMuc = (ketQua.tongChiThangHienTai/duLieu.caiDat.hanMucThang) * 100.0;
+        ketQua.vuotHanMuc = (ketQua.tongChiThangHienTai>duLieu.caiDat.hanMucThang) ? 1 : 0;
+    } else {
+        ketQua.phanTramHanMuc = 0.0;
+        ketQua.vuotHanMuc = 0;
+    }
+
+
+    ketQua.tongSoGiaoDich = demSoGiaoDich(duLieu.danhSachGiaoDich, thangHienTai, namHienTai);
+
+    if (timGiaoDichChiLonNhat(duLieu.danhSachGiaoDich, thangHienTai, namHienTai, ketQua.giaoDichChiLonNhat)) {
+        ketQua.coGiaoDichChiLonNhat = 1;
+    } else {
+        ketQua.coGiaoDichChiLonNhat = 0;
+    }
+
     return ketQua;
 }
